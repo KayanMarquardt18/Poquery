@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PoQuery</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <h1>Po<span>Query</span></h1>
+      <p>Capture criaturas. Aprenda SQL.</p>
+    </div>
+    <div class="status" id="status" aria-label="Seus recursos"></div>
+  </header>
+
+  <div id="carregando" class="carregando" role="status">
+    <p id="carregando-texto">Preparando o laboratório...</p>
+    <small>Na primeira visita isso leva alguns segundos: o banco de dados está sendo montado no seu navegador.</small>
+  </div>
+
+  <main class="layout" id="jogo" hidden>
+    <section class="coluna-principal">
+      <div class="painel" id="expedicao"></div>
+
+      <div class="painel" id="terminal-painel">
+        <div class="painel-titulo">
+          <h2>Terminal SQL</h2>
+          <span class="dica-atalho">Ctrl + Enter para executar</span>
+        </div>
+        <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off"
+          placeholder="Escreva sua consulta aqui. Exemplo:&#10;SELECT numero, nome FROM especies WHERE tipo1 = 'water';"></textarea>
+        <div class="acoes">
+          <button id="btn-executar" class="primario">Executar</button>
+          <button id="btn-limpar" class="secundario">Limpar</button>
+        </div>
+        <div id="mensagem" class="mensagem" role="status" aria-live="polite"></div>
+        <div id="resultado" class="resultado"></div>
+      </div>
+    </section>
+
+    <aside class="coluna-lateral">
+      <div class="painel">
+        <h2>Caderno de campo</h2>
+        <p class="ajuda">Estas são as tabelas do seu laboratório. Clique para ver as colunas.</p>
+        <div id="esquema"></div>
+      </div>
+      <div class="painel">
+        <h2>Colinha SQL</h2>
+        <p class="ajuda">Clique num exemplo para colocá-lo no terminal.</p>
+        <div id="colinha"></div>
+      </div>
+      <div class="painel">
+        <h2>Suas capturas</h2>
+        <div id="capturas"></div>
+      </div>
+      <div class="painel pequeno">
+        <h2>Modo de teste</h2>
+        <div class="acoes">
+          <button id="btn-recarregar" class="secundario">Recarregar recursos</button>
+          <button id="btn-resetar" class="perigo">Resetar laboratório</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
