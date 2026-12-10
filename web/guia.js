@@ -25,7 +25,7 @@ function h(tag, props = {}, ...filhos) {
 
 function fala(texto, ...botoes) {
   return h("div", { class: "guia" },
-    h("img", { class: "guia-foto", src: "img/guia.png", alt: "Kayan, seu guia", width: "119", height: "160" }),
+    h("img", { class: "guia-foto", src: "guia.png", alt: "Kayan, seu guia", width: "119", height: "160" }),
     h("div", { class: "balao", role: "status", "aria-live": "polite" },
       h("b", { class: "guia-nome" }, "Kayan"),
       h("p", {}, texto),
