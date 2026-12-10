@@ -1,6 +1,8 @@
 // PoQuery - primeira versao jogavel (nivel 1: identificar e capturar).
 // O banco (Postgres, via PGlite) roda inteiro no navegador. Nada e enviado a servidor.
 import { PGlite } from "./vendor/pglite/index.js";
+import { montarLivro } from "./livro.js";
+import { renderGuiaMenu, renderGuiaJogo } from "./guia.js";
 
 const VERSAO_BANCO = "5"; // aumente quando o schema ou os dados mudarem: o banco local e refeito
 const ARQUIVOS_SQL = ["schema", "base", "gen1", "gen2", "gen3"];
@@ -11,6 +13,7 @@ let db;
 let puzzles = { facil: [], dificil: [] };
 
 const estado = {
+  tela: "menu", // menu | capturar | lab | livro
   fase: "mapa", // mapa | encontro | capturado
   dificuldade: "facil",
   locais: [],
@@ -348,12 +351,32 @@ async function resetar() {
   location.reload();
 }
 
+/* ---------- navegacao entre telas ---------- */
+const TELAS = ["menu", "capturar", "lab", "livro"];
+
+function irPara(tela) {
+  if (!TELAS.includes(tela)) return;
+  estado.tela = tela;
+  for (const t of TELAS) $(`#tela-${t}`).hidden = t !== tela;
+  $("#btn-menu").hidden = tela === "menu";
+  window.scrollTo({ top: 0 });
+  if (tela === "capturar") render();
+}
+
+function levarParaTerminal(sql) {
+  irPara("capturar");
+  const ed = $("#editor");
+  ed.value = sql;
+  ed.focus();
+  ed.scrollIntoView({ block: "center" });
+}
+
 /* ---------- renderizacao ---------- */
 function renderStatus() {
   $("#status").replaceChildren(
     h("span", { class: "chip" }, "Isca de Pesquisa ", h("b", {}, estado.inv.isca)),
     h("span", { class: "chip" }, "Isca de Faro ", h("b", {}, estado.inv.faro)),
-    h("span", { class: "chip" }, "Pokédex ", h("b", {}, `${estado.pokedex}/${estado.totalEspecies}`)));
+    h("span", { class: "chip" }, "Registro ", h("b", {}, `${estado.pokedex}/${estado.totalEspecies}`)));
 }
 
 function renderExpedicao() {
@@ -459,6 +482,7 @@ function render() {
   renderStatus();
   renderExpedicao();
   renderLateral();
+  renderGuiaJogo($("#guia-jogo"), estado);
 }
 
 const EXEMPLOS = [
@@ -498,8 +522,18 @@ async function main() {
     });
 
     montarColinha();
+    montarLivro($("#livro-raiz"), { aoLevar: levarParaTerminal });
+    document.addEventListener("click", (e) => {
+      const alvo = e.target.closest("[data-ir]");
+      if (alvo) irPara(alvo.dataset.ir);
+    });
+    $("#btn-menu").addEventListener("click", () => irPara("menu"));
+    $("#btn-titulo").addEventListener("click", () => irPara("menu"));
+
     $("#carregando").hidden = true;
     $("#jogo").hidden = false;
+    irPara("menu");
+    renderGuiaMenu($("#guia-menu"));
     render();
     window.__poquery = { estado }; // ajuda a depurar e a testar
   } catch (e) {

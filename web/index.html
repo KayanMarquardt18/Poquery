@@ -4,66 +4,140 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PoQuery</title>
+  <meta name="description" content="Capture criaturas e aprenda SQL com um banco de dados que roda no seu navegador.">
+  <link rel="preload" href="fonts/silkscreen-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topo">
-    <div class="marca">
-      <h1>Po<span>Query</span></h1>
-      <p>Capture criaturas. Aprenda SQL.</p>
+  <div class="aparelho">
+    <header class="cabecalho">
+      <div class="marca">
+        <svg class="lupa" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <circle cx="26" cy="26" r="19" fill="#ffc83d" stroke="#15100f" stroke-width="5"/>
+          <path d="M14 22a14 14 0 0 1 11-9" stroke="#fff6d6" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <line x1="40" y1="40" x2="58" y2="58" stroke="#15100f" stroke-width="11" stroke-linecap="round"/>
+          <line x1="41" y1="41" x2="56" y2="56" stroke="#8b929c" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h1><button type="button" id="btn-titulo" class="titulo-btn" aria-label="PoQuery: ir para o menu inicial">PoQuery</button></h1>
+          <p class="tagline">Capture criaturas. Aprenda SQL.</p>
+        </div>
+      </div>
+      <div class="status" id="status" aria-label="Seus recursos"></div>
+      <button type="button" id="btn-menu" class="menu-btn" hidden>Menu</button>
+    </header>
+
+    <div class="moldura">
+      <div class="tela">
+        <div id="carregando" class="carregando" role="status">
+          <p id="carregando-texto">Preparando o laboratório...</p>
+          <small>Na primeira visita isso leva alguns segundos: o banco de dados está sendo montado no seu navegador.</small>
+        </div>
+
+        <main id="jogo" hidden>
+          <!-- MENU -->
+          <section id="tela-menu" aria-labelledby="titulo-menu">
+            <h2 class="lcd" id="titulo-menu">Bem-vindo ao laboratório</h2>
+            <div id="guia-menu"></div>
+            <div class="modulos">
+              <button type="button" class="modulo m-capturar" data-ir="capturar">
+                <span class="modulo-titulo">Capturar</span>
+                <span>Uma criatura aparece. Descubra quem é com pistas e SQL e registre a captura.</span>
+              </button>
+              <button type="button" class="modulo m-lab" data-ir="lab">
+                <span class="modulo-titulo">Laboratório <em class="selo">em breve</em></span>
+                <span>Missões de análise de dados. Cada missão concluída rende iscas e libera novos desafios.</span>
+              </button>
+              <button type="button" class="modulo m-livro" data-ir="livro">
+                <span class="modulo-titulo">Livro de dicas</span>
+                <span>Seu assistente de SQL: comandos explicados com analogias, exemplos e um guia "qual comando eu uso?".</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- CAPTURAR -->
+          <section id="tela-capturar" hidden>
+            <div id="guia-jogo"></div>
+            <div class="layout">
+              <div class="coluna-principal">
+                <div class="painel" id="expedicao"></div>
+
+                <div class="painel" id="terminal-painel">
+                  <div class="painel-titulo">
+                    <h2>Terminal SQL</h2>
+                    <span class="dica-atalho">Ctrl + Enter para executar</span>
+                  </div>
+                  <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off"
+                    placeholder="Escreva sua consulta aqui. Exemplo:&#10;SELECT numero, nome FROM especies WHERE tipo1 = 'water';"></textarea>
+                  <div class="acoes">
+                    <button id="btn-executar" class="primario">Executar</button>
+                    <button id="btn-limpar" class="secundario">Limpar</button>
+                  </div>
+                  <div id="mensagem" class="mensagem" role="status" aria-live="polite"></div>
+                  <div id="resultado" class="resultado"></div>
+                </div>
+              </div>
+
+              <aside class="coluna-lateral">
+                <div class="painel">
+                  <h2>Caderno de campo</h2>
+                  <p class="ajuda">As tabelas do seu laboratório. Clique para ver as colunas.</p>
+                  <div id="esquema"></div>
+                </div>
+                <div class="painel">
+                  <h2>Colinha SQL</h2>
+                  <p class="ajuda">Clique num exemplo para colocá-lo no terminal.</p>
+                  <div id="colinha"></div>
+                  <button type="button" class="secundario" data-ir="livro">Abrir o Livro de dicas</button>
+                </div>
+                <div class="painel">
+                  <h2>Suas capturas</h2>
+                  <div id="capturas"></div>
+                </div>
+                <div class="painel pequeno">
+                  <h2>Modo de teste</h2>
+                  <div class="acoes">
+                    <button id="btn-recarregar" class="secundario">Recarregar recursos</button>
+                    <button id="btn-resetar" class="perigo">Resetar laboratório</button>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- LABORATORIO -->
+          <section id="tela-lab" hidden aria-labelledby="titulo-lab">
+            <div class="painel">
+              <h2 id="titulo-lab">Laboratório de missões</h2>
+              <p class="lcd">Módulo em construção. Aqui você vai analisar os dados das suas capturas com SQL.</p>
+              <p>Cada missão pede uma análise (uma consulta cujo resultado você precisa acertar). Ao concluir, você ganha iscas e desbloqueia novos desafios e novas gerações de criaturas.</p>
+              <p class="rotulo">Exemplos do que vem por aí</p>
+              <ul class="lista-lab">
+                <li><span>Qual das suas criaturas tem o maior ataque?</span><em>ORDER BY, LIMIT</em></li>
+                <li><span>Liste todas as criaturas do tipo água e voador.</span><em>WHERE, AND</em></li>
+                <li><span>Quantas criaturas de cada tipo você já registrou?</span><em>GROUP BY, COUNT</em></li>
+                <li><span>Cruze suas capturas com os locais onde foram avistadas.</span><em>JOIN</em></li>
+              </ul>
+              <div class="acoes">
+                <button type="button" class="secundario" data-ir="livro">Estudar no Livro de dicas</button>
+                <button type="button" class="primario" data-ir="menu">Voltar ao menu</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- LIVRO DE DICAS -->
+          <section id="tela-livro" hidden aria-labelledby="titulo-livro">
+            <h2 class="titulo-tela" id="titulo-livro">Livro de dicas: seu assistente de SQL</h2>
+            <div id="livro-raiz"></div>
+          </section>
+        </main>
+      </div>
     </div>
-    <div class="status" id="status" aria-label="Seus recursos"></div>
-  </header>
 
-  <div id="carregando" class="carregando" role="status">
-    <p id="carregando-texto">Preparando o laboratório...</p>
-    <small>Na primeira visita isso leva alguns segundos: o banco de dados está sendo montado no seu navegador.</small>
+    <footer class="rodape-aparelho">
+      <p>Projeto de estudo de SQL, sem fins lucrativos. Pokémon e os nomes das criaturas pertencem à Nintendo, Game Freak e Creatures Inc. Este projeto não é afiliado a eles.</p>
+    </footer>
   </div>
-
-  <main class="layout" id="jogo" hidden>
-    <section class="coluna-principal">
-      <div class="painel" id="expedicao"></div>
-
-      <div class="painel" id="terminal-painel">
-        <div class="painel-titulo">
-          <h2>Terminal SQL</h2>
-          <span class="dica-atalho">Ctrl + Enter para executar</span>
-        </div>
-        <textarea id="editor" spellcheck="false" autocomplete="off" autocapitalize="off"
-          placeholder="Escreva sua consulta aqui. Exemplo:&#10;SELECT numero, nome FROM especies WHERE tipo1 = 'water';"></textarea>
-        <div class="acoes">
-          <button id="btn-executar" class="primario">Executar</button>
-          <button id="btn-limpar" class="secundario">Limpar</button>
-        </div>
-        <div id="mensagem" class="mensagem" role="status" aria-live="polite"></div>
-        <div id="resultado" class="resultado"></div>
-      </div>
-    </section>
-
-    <aside class="coluna-lateral">
-      <div class="painel">
-        <h2>Caderno de campo</h2>
-        <p class="ajuda">Estas são as tabelas do seu laboratório. Clique para ver as colunas.</p>
-        <div id="esquema"></div>
-      </div>
-      <div class="painel">
-        <h2>Colinha SQL</h2>
-        <p class="ajuda">Clique num exemplo para colocá-lo no terminal.</p>
-        <div id="colinha"></div>
-      </div>
-      <div class="painel">
-        <h2>Suas capturas</h2>
-        <div id="capturas"></div>
-      </div>
-      <div class="painel pequeno">
-        <h2>Modo de teste</h2>
-        <div class="acoes">
-          <button id="btn-recarregar" class="secundario">Recarregar recursos</button>
-          <button id="btn-resetar" class="perigo">Resetar laboratório</button>
-        </div>
-      </div>
-    </aside>
-  </main>
 
   <script type="module" src="app.js"></script>
 </body>
